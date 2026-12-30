@@ -42,6 +42,7 @@ jobs:
           export GNUPGHOME="$(mktemp -d)"
           printf '%s\n' "$APT_SIGNING_KEY" | gpg --batch --import
           ./build-repo.sh "$RUNNER_TEMP/debs" "$RUNNER_TEMP/site"
+          cat "$RUNNER_TEMP/site/darkland.asc"   # public key
           gpgconf --kill all
           rm -r "$GNUPGHOME"
 
