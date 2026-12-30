@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [sources.txt, build-repo.sh, .github/workflows/publish.yml]
+    paths: [sources.txt, build-repo.sh, check-repo.sh, .github/workflows/publish.yml]
 
 permissions:
   contents: read
@@ -43,6 +43,7 @@ jobs:
           printf '%s\n' "$APT_SIGNING_KEY" | gpg --batch --import
           ./build-repo.sh "$RUNNER_TEMP/debs" "$RUNNER_TEMP/site"
           cat "$RUNNER_TEMP/site/darkland.asc"   # public key
+          ./check-repo.sh "$RUNNER_TEMP/site" clang dpkg-perl
           gpgconf --kill all
           rm -r "$GNUPGHOME"
 
