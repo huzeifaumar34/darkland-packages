@@ -1,0 +1,53 @@
+name: Publish repository
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [sources.txt, build-repo.sh, .github/workflows/publish.yml]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          grep -vE '^\s*(#|$)' sources.txt | while read -r run name; do
+            dir="$RUNNER_TEMP/dl/$run-$name"
+            gh run download "$run" -R huzeifaumar34/DARKLAND -n "$name" -D "$dir" </dev/null
+            mkdir -p "$RUNNER_TEMP/debs/$run-$name"
+            tar -xf "$dir"/*.tar -C "$RUNNER_TEMP/debs/$run-$name"
+          done
+
+      - name: Build and sign the repository
+        env:
+          APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+        run: |
+          export GNUPGHOME="$(mktemp -d)"
+          printf '%s\n' "$APT_SIGNING_KEY" | gpg --batch --import
+          ./build-repo.sh "$RUNNER_TEMP/debs" "$RUNNER_TEMP/site"
+          gpgconf --kill all
+          rm -r "$GNUPGHOME"
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
