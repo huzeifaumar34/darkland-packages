@@ -6,3 +6,4 @@
 53049883423 debs-tree-arm
 53049883423 debs-zip-arm
 53049883423 debs-unzip-arm
+53049883423 debs-openssh-arm
