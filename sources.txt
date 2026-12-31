@@ -1,3 +1,8 @@
 # One line per artifact of huzeifaumar34/DARKLAND to publish: <run id> <artifact name>
 52692182352 debs-arm
 52698129194 debs-libllvm-arm
+53049883423 debs-nano-arm
+53049883423 debs-htop-arm
+53049883423 debs-tree-arm
+53049883423 debs-zip-arm
+53049883423 debs-unzip-arm
