@@ -7,3 +7,5 @@
 53049883423 debs-zip-arm
 53049883423 debs-unzip-arm
 53049883423 debs-openssh-arm
+53049883423 debs-vim-arm
+53049883423 debs-wget-arm
